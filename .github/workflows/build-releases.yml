@@ -1,53 +1,165 @@
 name: build-releases
+
 on:
   workflow_dispatch: {}
   push:
-    tags: ['v*']
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc,i686-pc-windows-msvc
-      - run: npm install
-      - run: npx tauri build --bundles nsis,msi
-      - run: npx tauri build --target i686-pc-windows-msvc --bundles nsis,msi
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Build Windows x64 (NSIS + MSI)
+        run: npx tauri build --bundles nsis,msi
+
+      - name: Build Windows x86 (NSIS + MSI)
+        run: npx tauri build --target i686-pc-windows-msvc --bundles nsis,msi
+
+      - name: Package Windows release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $out = "dist-windows"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+          $x64Nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $x64Msi  = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
+          $x64Exe  = Get-Item "src-tauri/target/release/kiratuber.exe"
+
+          Copy-Item $x64Nsis.FullName "$out/KiraTuber_${ver}_windows_x64-setup.exe"
+          Copy-Item $x64Msi.FullName  "$out/KiraTuber_${ver}_windows_x64.msi"
+          Copy-Item $x64Exe.FullName  "$out/KiraTuber_${ver}_windows_x64_portable.exe"
+
+          $stage64 = "stage-win-x64/KiraTuber-${ver}-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage64 | Out-Null
+          Copy-Item $x64Exe.FullName "$stage64/KiraTuber.exe"
+          Copy-Item "LICENSE", "README.md" $stage64
+          Compress-Archive -Path "$stage64/*" -DestinationPath "$out/KiraTuber_${ver}_windows_x64_portable.zip" -Force
+
+          $x86Nsis = Get-ChildItem "src-tauri/target/i686-pc-windows-msvc/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $x86Msi  = Get-ChildItem "src-tauri/target/i686-pc-windows-msvc/release/bundle/msi/*.msi" | Select-Object -First 1
+          $x86Exe  = Get-Item "src-tauri/target/i686-pc-windows-msvc/release/kiratuber.exe"
+
+          Copy-Item $x86Nsis.FullName "$out/KiraTuber_${ver}_windows_x86-setup.exe"
+          Copy-Item $x86Msi.FullName  "$out/KiraTuber_${ver}_windows_x86.msi"
+          Copy-Item $x86Exe.FullName  "$out/KiraTuber_${ver}_windows_x86_portable.exe"
+
+          $stage86 = "stage-win-x86/KiraTuber-${ver}-windows-x86"
+          New-Item -ItemType Directory -Force -Path $stage86 | Out-Null
+          Copy-Item $x86Exe.FullName "$stage86/KiraTuber.exe"
+          Copy-Item "LICENSE", "README.md" $stage86
+          Compress-Archive -Path "$stage86/*" -DestinationPath "$out/KiraTuber_${ver}_windows_x86_portable.zip" -Force
+
+          Get-ChildItem $out | Select-Object Name, Length
+
       - uses: actions/upload-artifact@v4
         with:
-          name: kiratuber-windows
-          path: |
-            src-tauri/target/release/kiratuber.exe
-            src-tauri/target/release/bundle/nsis/*.exe
-            src-tauri/target/release/bundle/msi/*.msi
-            src-tauri/target/i686-pc-windows-msvc/release/kiratuber.exe
-            src-tauri/target/i686-pc-windows-msvc/release/bundle/nsis/*.exe
-            src-tauri/target/i686-pc-windows-msvc/release/bundle/msi/*.msi
+          name: release-windows
+          path: dist-windows/*
 
   build-linux:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - uses: dtolnay/rust-toolchain@stable
+
       - name: Install Linux Tauri dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
-      - run: npm install
-      - run: npx tauri build --bundles deb,rpm,appimage
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Build Linux bundles (DEB + RPM + AppImage)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: npx tauri build --bundles deb,rpm,appimage
+
+      - name: Package Linux release assets
+        run: |
+          set -euo pipefail
+          VER=$(node -p "require('./package.json').version")
+          OUT="dist-linux"
+          mkdir -p "$OUT"
+
+          DEB=$(ls src-tauri/target/release/bundle/deb/*.deb | head -n 1)
+          RPM=$(ls src-tauri/target/release/bundle/rpm/*.rpm | head -n 1)
+          APPIMG=$(ls src-tauri/target/release/bundle/appimage/*.AppImage | head -n 1)
+          BIN="src-tauri/target/release/kiratuber"
+
+          cp "$DEB"    "$OUT/KiraTuber_${VER}_linux_amd64.deb"
+          cp "$RPM"    "$OUT/KiraTuber_${VER}_linux_x86_64.rpm"
+          cp "$APPIMG" "$OUT/KiraTuber_${VER}_linux_amd64.AppImage"
+          chmod +x "$OUT/KiraTuber_${VER}_linux_amd64.AppImage"
+
+          STAGE="stage-linux/KiraTuber-${VER}-linux-x64"
+          mkdir -p "$STAGE"
+          cp "$BIN" "$STAGE/kiratuber"
+          chmod +x "$STAGE/kiratuber"
+          cp LICENSE README.md "$STAGE/"
+          tar -czf "$OUT/KiraTuber_${VER}_linux_x64_portable.tar.gz" -C stage-linux "KiraTuber-${VER}-linux-x64"
+
+          ls -lh "$OUT"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: kiratuber-linux
-          path: |
-            src-tauri/target/release/kiratuber
-            src-tauri/target/release/bundle/deb/*.deb
-            src-tauri/target/release/bundle/rpm/*.rpm
-            src-tauri/target/release/bundle/appimage/*.AppImage
+          name: release-linux
+          path: dist-linux/*
+
+  publish-release:
+    needs: [build-windows, build-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          TITLE="KiraTuber ${TAG} - Windows (64-bit / 32-bit) & Linux Release"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file docs/RELEASE_NOTES.md --latest
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* --title "$TITLE" --notes-file docs/RELEASE_NOTES.md --latest
+          fi

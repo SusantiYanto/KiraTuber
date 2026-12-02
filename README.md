@@ -1,13 +1,12 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="KiraTuber — Anime PNGTuber Broadcast Studio" width="100%">
+<img src="docs/banner.svg" alt="KiraTuber v0.2.0 — Anime PNGTuber Broadcast Studio" width="100%">
 
 <br>
 
 [![Latest Release](https://img.shields.io/github/v/release/SusantiYanto/KiraTuber?style=for-the-badge&logo=github&label=Release&color=00e5ff&labelColor=0b1222)](https://github.com/SusantiYanto/KiraTuber/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux-ff2e7e?style=for-the-badge&logo=windows&labelColor=0b1222)](https://github.com/SusantiYanto/KiraTuber/releases/latest)
 [![Built With](https://img.shields.io/badge/Engine-Tauri%20v2%20%2B%20Rust-00f5a0?style=for-the-badge&logo=rust&labelColor=0b1222)](https://v2.tauri.app/)
-[![Installer Size](https://img.shields.io/badge/Setup%20Size-1.12%20MB-ffe600?style=for-the-badge&labelColor=0b1222)](https://github.com/SusantiYanto/KiraTuber/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-a855f7?style=for-the-badge&labelColor=0b1222)](LICENSE)
 
 <p>
@@ -16,7 +15,8 @@
 </p>
 
 <p>
-  <a href="https://github.com/SusantiYanto/KiraTuber/releases/latest"><strong>⬇ Download KiraTuber</strong></a> ·
+  <a href="https://github.com/SusantiYanto/KiraTuber/releases/latest"><strong>⬇ Download KiraTuber v0.2.0</strong></a> ·
+  <a href="#-whats-new-in-v020"><strong>🆕 What's New in v0.2.0</strong></a> ·
   <a href="#-key-features"><strong>✦ Key Features</strong></a> ·
   <a href="#-obs-studio--discord-guide"><strong>🎥 OBS Guide</strong></a> ·
   <a href="#-default-keyboard-shortcuts"><strong>⌨️ Hotkeys</strong></a> ·
@@ -27,10 +27,20 @@
 
 ---
 
+## 🆕 What's New in v0.2.0
+
+- **🖼️ 4-Sided Broadcast Layer Frame Shell:** Redesigned desktop shell with bold 4-sided studio borders (top, bottom, left, and right broadcast stripes + recessed stage viewport) that stay pure and transparent-safe for Chroma Key & alpha capture.
+- **📐 Responsive Fixed-Left Resizable Deck:** Control deck is docked cleanly on the left with a draggable splitter, CSS Container Queries for every window size (down to compact desktop & stacked portrait layouts), and a one-click collapse toggle (`◫`).
+- **🎥 OBS Borderless Mode + Dismissible Reminder:** Closing the panel (`H`) keeps a clean symmetrical 4-sided monitor frame while testing; enable **Hide border for OBS** under **Stage & App → Application window** to make the border 100% invisible for OBS capture.
+- **🌐 English Default UI:** Ships in **English** out of the box, with full **Bahasa Indonesia** support selectable anytime in settings.
+- **✨ Brand-New KiraTuber Logo & Desktop Icons:** Fresh cat-ear studio headphones + star sparkle emblem across the app header, favicon, Windows `.ico`, and Linux desktop packages.
+
+---
+
 ## ✦ Workflow &amp; Studio Themes at a Glance
 
 <p align="center">
-  <img src="docs/preview-workflow.svg" alt="KiraTuber 3-Pose System & 4 Studio Themes" width="100%">
+  <img src="docs/preview-workflow.svg" alt="KiraTuber 3-Pose Pipeline & 4 Studio Themes" width="100%">
 </p>
 
 ---
@@ -39,46 +49,49 @@
 
 | Category | Highlights |
 | :--- | :--- |
-| **⚡ Ultra-Lightweight (Rust + Tauri v2)** | Tiny **~1.1 MB** installer (**~3 MB** portable), GPU-composited animations (`translate3d` &amp; `scaleX`) with zero bloated libraries — minimal CPU &amp; RAM usage while running demanding games. |
+| **⚡ Ultra-Lightweight (Rust + Tauri v2)** | Tiny native installer &amp; portable binaries, GPU-composited animations (`translate3d` &amp; `scaleX`), zero heavy runtime dependencies — minimal CPU &amp; RAM usage while gaming. |
+| **🖼️ 4-Sided Studio Layer Frame** | Unified frameless broadcast shell with draggable top bar, resizable left control deck, collapsible inspector (`◫`), and live bottom layer telemetry. |
 | **👁️ 3-Pose System (`Idle` · `Blink` · `Talking`)** | Features **natural Auto-Blink** (adjustable interval &amp; duration + non-robotic random timing &amp; occasional double-blinks) alongside gentle idle breathing and smooth left-right sway. |
-| **🎮 OBS Anti-Freeze While Gaming** | Specially optimized so character animations **never freeze in OBS Window Capture**, even when the KiraTuber window is occluded behind fullscreen games. |
+| **🎮 OBS Anti-Freeze While Gaming** | Optimized so character animations **never freeze in OBS Window Capture**, even when the KiraTuber window is occluded behind fullscreen games. |
 | **🎙️ Precision Voice Detection + 2s Calibration** | Real-time VU Meter, adjustable *Noise Gate*, microphone *Noise Reduction*, and one-click **Auto-Calibrate Noise** — just stay quiet for 2 seconds. |
 | **✨ Emote Deck &amp; 9 Special Movements** | 6 instant expression slots with custom emoji icons + 9 procedural stage motions (*Jump*, *Sway*, *Spin Twice*, *Pop*, *Shake*, *Bow*, *Float Up*, *Flash*, *Dance*), all bound to customizable hotkeys. |
-| **🖼️ Built-In Crop &amp; Rotate Photo Editor** | Crop aspect ratios (`1:1`, `4:3`, `3:2`, `16:9`, portrait, or freeform) and fine-tune rotation angles directly inside the app before auto-saving locally to your device. |
-| **🎨 4 Anime Broadcast Themes + Bilingual UI** | Ships with 4 studio themes (*Anime Dark*, *Schale Light*, *Starlight Idol*, *Cyber ZZZ*) and full **English** &amp; **Bahasa Indonesia** language support. |
+| **✂️ Built-In Crop &amp; Rotate Photo Editor** | Crop aspect ratios (`1:1`, `4:3`, `3:2`, `16:9`, portrait, or freeform) and fine-tune rotation angles directly inside the app before auto-saving locally to your device. |
+| **🎨 4 Anime Broadcast Themes + Bilingual UI** | Ships with 4 studio themes (*Anime Dark*, *Schale Light*, *Starlight Idol*, *Cyber ZZZ*) in **English** (default) and **Bahasa Indonesia**. |
 
 ---
 
-## 📦 Downloads
+## 📦 Downloads (v0.2.0)
 
-Grab the ready-to-use packages from the [**GitHub Releases**](https://github.com/SusantiYanto/KiraTuber/releases/latest) page:
+Grab the ready-to-use packages from the [**GitHub Releases (v0.2.0)**](https://github.com/SusantiYanto/KiraTuber/releases/latest) page:
 
 ### 🪟 Windows (Windows 10 &amp; Windows 11)
 | Package | File | Description |
 | :--- | :--- | :--- |
-| **Primary Installer (Recommended)** | `KiraTuber_0.1.0_windows_x64-setup.exe` | Lightweight &amp; convenient 64-bit NSIS setup (`1.12 MB`) |
-| **Windows MSI (64-bit)** | `KiraTuber_0.1.0_windows_x64.msi` | Standard 64-bit MSI installer package (`1.59 MB`) |
-| **Portable (64-bit)** | `KiraTuber_0.1.0_windows_x64_portable.exe` / `.zip` | Runs right out of the box with no installation |
-| **Windows 32-bit (`x86`)** | `KiraTuber_0.1.0_windows_x86-setup.exe` / `.msi` / `.zip` | Full support for 32-bit Windows PCs |
+| **Windows 64-bit Installer (Recommended)** | `KiraTuber_0.2.0_windows_x64-setup.exe` | Lightweight 64-bit NSIS setup installer (`1.22 MB`) |
+| **Windows 64-bit MSI** | `KiraTuber_0.2.0_windows_x64.msi` | Standard 64-bit Windows MSI installer package (`1.77 MB`) |
+| **Windows 64-bit Portable** | `KiraTuber_0.2.0_windows_x64_portable.exe` / `.zip` | Runs right out of the box with no installation (`3.16 MB` / `1.39 MB`) |
+| **Windows 32-bit (`x86`)** | `KiraTuber_0.2.0_windows_x86-setup.exe` / `.msi` / `.zip` | Full support for 32-bit Windows PCs (`1.23 MB` / `1.76 MB`) |
 
 ### 🐧 Linux (`x86_64` / `amd64`)
 | Distro / Format | File | Install / Run Command |
 | :--- | :--- | :--- |
-| **Ubuntu / Debian / Mint / Pop!_OS** | `KiraTuber_0.1.0_linux_amd64.deb` | `sudo apt install ./KiraTuber_0.1.0_linux_amd64.deb` |
-| **Fedora / RHEL / openSUSE** | `KiraTuber_0.1.0_linux_x86_64.rpm` | `sudo dnf install ./KiraTuber_0.1.0_linux_x86_64.rpm` |
-| **Universal Linux (AppImage)** | `KiraTuber_0.1.0_linux_amd64.AppImage` | `chmod +x KiraTuber_*.AppImage && ./KiraTuber_*.AppImage` |
-| **Portable Tarball** | `KiraTuber_0.1.0_linux_x64_portable.tar.gz` | `tar -xzf KiraTuber_*_portable.tar.gz && ./KiraTuber-*/kiratuber` |
+| **Ubuntu / Debian / Mint / Pop!_OS** | `KiraTuber_0.2.0_linux_amd64.deb` | `sudo apt install ./KiraTuber_0.2.0_linux_amd64.deb` |
+| **Fedora / RHEL / openSUSE** | `KiraTuber_0.2.0_linux_x86_64.rpm` | `sudo dnf install ./KiraTuber_0.2.0_linux_x86_64.rpm` |
+| **Universal Linux (AppImage)** | `KiraTuber_0.2.0_linux_amd64.AppImage` | `chmod +x KiraTuber_*.AppImage && ./KiraTuber_*.AppImage` |
+| **Portable Tarball** | `KiraTuber_0.2.0_linux_x64_portable.tar.gz` | `tar -xzf KiraTuber_*_portable.tar.gz && ./KiraTuber-*/kiratuber` |
+
+> 🔐 **Integrity Verification:** SHA-256 checksums for every release binary are provided in `SHA256SUMS.txt` on the Releases page.
 
 ---
 
 ## 🎥 OBS Studio &amp; Discord Guide
 
-> **💡 Language Tip:** To switch the app interface to English, open the **⚙️ Stage &amp; App** (*Layar &amp; App*) tab → **Theme &amp; language** (*Tema &amp; bahasa*), and select **English**.
-
 ### Capturing Your Avatar Without a Background in OBS Studio
-1. Open **KiraTuber**, select your audio input under the **🎙️ Mic &amp; Motion** tab, and click **Start mic**.
-2. Open the **⚙️ Stage &amp; App** tab, then set **Background color** to **Pure green (for OBS)** or **Transparent (no background)**.
-3. Press **`H`** (or click the **`⇥`** icon in the top-right corner) to hide the studio control panel — leaving a 100% clean stage with no edge shadows.
+1. Open **KiraTuber**, choose your microphone in the **🎙️ Mic &amp; Motion** tab, and click **Start mic**.
+2. Open the **⚙️ Stage &amp; App** tab:
+   - Set **Background color** to **Pure green (for OBS)** or **Transparent (no background)**.
+   - Under **Application window**, enable **Hide border for OBS** so the studio frame border is completely hidden when capturing.
+3. Press **`H`** (or click **`⇤`** in the top bar) to hide the panel — leaving a 100% pure, borderless stage for OBS.
 4. In **OBS Studio**:
    - Add **Sources → Window Capture** → select **`[kiratuber.exe]: KiraTuber`**.
    - If using a green background: right-click the source → **Filters → `+` Chroma Key** (*Key Color Type: Green*).
@@ -111,12 +124,14 @@ Every hotkey below can be freely customized at any time — simply click the *ke
 ```text
 KiraTuber/
 ├── src/
-│   └── index.html          # Complete UI, WebAudio engine, & 60 FPS animations (zero external deps)
+│   ├── index.html          # Complete UI, WebAudio engine, & 60 FPS animations (zero external deps)
+│   └── logo.png            # KiraTuber app brand mark & favicon
 ├── src-tauri/
 │   ├── src/main.rs         # Tauri v2 Rust backend (Win32 DWM window control & mic permissions)
 │   ├── capabilities/       # Tauri v2 window security capability definitions
+│   ├── icons/              # Multi-platform desktop app icons (.ico, .icns, .png)
 │   └── tauri.conf.json     # Transparent window, app icons, & bundle configuration
-├── docs/                   # Documentation illustrations & preview assets
+├── docs/                   # English banners, previews, & release notes
 └── DESIGN.md               # Anime Broadcast HUD design system documentation
 ```
 
@@ -134,24 +149,6 @@ KiraTuber/
    npm run dev     # Start development mode
    npm run build   # Build production release packages
    ```
-
----
-
-<details>
-<summary><strong>Summary & Quick Start (Click to Expand)</strong></summary>
-
-<br>
-
-**KiraTuber** is an ultra-lightweight, bloatware-free 2D **Anime PNGTuber Broadcast Studio** built with **Rust** and **Tauri v2**. It is designed for VTubers, gamers, and streamers who want a voice-reactive avatar without the CPU/GPU load of camera-based face tracking.
-
-### Key Features
-- **Extra Lightweight:** The installer is only ~1.1 MB, with 60 FPS GPU-composited animation and single-transaction asset storage in IndexedDB.
-- **3-Pose Avatar System:** Supports **Idle**, **Auto-Blink** (with natural random intervals to avoid stiffness, plus an occasional double-blink), and **Talking** images, complete with breathing motion and subtle sway.
-- **OBS Anti-Freeze During Fullscreen Games:** Optimized so animation keeps running smoothly in OBS Window Capture even when the app window is covered by a fullscreen game.
-- **Expression Deck & Special Motions:** 6 expression slots with custom emoji icons + 9 procedural stage motions with freely configurable hotkeys.
-- **Full Indonesian Language Support:** Change the interface language at any time via the **⚙️ Stage & App → Theme & language** menu.
-
-</details>
 
 ---
 

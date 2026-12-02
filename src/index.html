@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="id" data-theme="schale-dark">
+<html lang="en" data-theme="schale-dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KiraTuber</title>
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=JetBrains+Mono:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -178,145 +179,171 @@ button:focus-visible, .file:focus-within, select:focus-visible, input:focus-visi
   outline-offset: 2px;
 }
 
-/* ---------- STAGE (100% OBS Chroma-Key & Transparency Safe) ---------- */
-#stage {
-  position: fixed; inset: 0 var(--sidebar-width) 0 0;
-  display: flex; align-items: center; justify-content: center;
-  background: #00b140; transition: right .22s cubic-bezier(.22, 1, .36, 1);
+/* ---------- SURROUNDING STUDIO LAYER FRAME SHELL (#studioShell — Panel Fixed Left, Thick Sculpted 4-Sided Chassis) ---------- */
+#studioShell {
+  --frame-top: 56px;
+  --frame-bottom: 38px;
+  --frame-left-outer: 26px;
+  --frame-side: 26px;
+  --frame-closed: 26px;
+  --resizer-size: 8px;
+  --sidebar-width: clamp(315px, var(--sidebar-width-custom, 36vw), min(550px, calc(100vw - 268px)));
+  position: fixed; inset: 0; z-index: 1;
+  display: grid;
+  grid-template-columns: var(--frame-left-outer) var(--sidebar-width) var(--resizer-size) minmax(0, 1fr) var(--frame-side);
+  grid-template-rows: var(--frame-top) minmax(0, 1fr) var(--frame-bottom);
+  grid-template-areas:
+    "top  top   top     top   top"
+    "left panel resizer stage right"
+    "bot  bot   bot     bot   bot";
+  border: 3px solid var(--line);
+  background: transparent;
+  overflow: hidden;
+  transition: border-color .18s;
 }
-body.hide #stage { right: 0; }
-#char {
-  height: 72vh; max-width: 90vw; object-fit: contain;
-  will-change: transform, opacity;
-  user-select: none; -webkit-user-drag: none; touch-action: none;
-  pointer-events: auto; cursor: default;
+body.editing:not(.hide) #studioShell {
+  border-color: var(--accent-2);
 }
-body.editing:not(.hide) #char {
-  cursor: grab;
-  outline: 2.5px dashed var(--accent);
-  outline-offset: 8px;
-  border-radius: 12px;
+body.drawer-collapsed:not(.hide) #studioShell {
+  grid-template-columns: var(--frame-side) minmax(0, 1fr) var(--frame-side);
+  grid-template-rows: var(--frame-top) minmax(0, 1fr) var(--frame-bottom);
+  grid-template-areas:
+    "top  top   top"
+    "left stage right"
+    "bot  bot   bot";
 }
-#char:active { cursor: grabbing; }
+body.drawer-collapsed:not(.hide) #panel,
+body.drawer-collapsed:not(.hide) #panelResizer {
+  display: none;
+}
+body.drawer-collapsed:not(.hide) .frame-left .bezel-label {
+  display: block;
+}
 
-/* ---------- FRAMELESS STUDIO DRAG HUD ---------- */
-#windowDragHandle {
-  position: fixed; top: 10px; left: 12px; z-index: 4;
-  max-width: calc(100vw - var(--sidebar-width) - 24px);
-  height: 30px; display: inline-flex; align-items: center; gap: 8px;
-  padding: 0 12px 0 10px;
-  color: var(--text); background: var(--panel-header);
-  border: 1.5px solid var(--line);
+/* When panel is closed (H / hide), a thick symmetrical 4-sided sculpted studio frame STAYS visible until OBS border-hide is enabled */
+body.hide:not(.obs-hide-border) #studioShell {
+  grid-template-columns: var(--frame-closed) minmax(0, 1fr) var(--frame-closed);
+  grid-template-rows: var(--frame-closed) minmax(0, 1fr) var(--frame-closed);
+  grid-template-areas:
+    "top  top   top"
+    "left stage right"
+    "bot  bot   bot";
+}
+body.hide:not(.obs-hide-border) #panel,
+body.hide:not(.obs-hide-border) #panelResizer,
+body.hide:not(.obs-hide-border) .frame-top-inner,
+body.hide:not(.obs-hide-border) .frame-bottom-right,
+body.hide:not(.obs-hide-border) .frame-bottom-left > :not(.layer-dot) {
+  display: none !important;
+}
+body.hide:not(.obs-hide-border) .frame-top {
+  justify-content: flex-start;
+  align-items: center;
+}
+body.hide:not(.obs-hide-border) .frame-top .frame-stripe {
+  width: 100%;
+}
+body.hide:not(.obs-hide-border) .frame-top::after {
+  content: "";
+  width: 68px; height: 4px; margin: auto 0;
   border-radius: 999px;
-  box-shadow: 0 3px 0 var(--shadow-hard);
-  backdrop-filter: blur(10px);
-  font: 700 11px/1 var(--font-display);
-  letter-spacing: .03em;
-  opacity: .8; cursor: move; user-select: none;
-  transition: opacity .16s, border-color .16s;
+  background: color-mix(in srgb, var(--accent) 42%, var(--line));
 }
-#windowDragHandle::before {
-  content: "⠿";
-  display: inline-grid; place-items: center;
-  width: 18px; height: 18px; border-radius: 50%;
-  background: var(--accent-soft); color: var(--accent);
-  font-size: 12px;
+body.hide:not(.obs-hide-border) .frame-bottom {
+  justify-content: center;
 }
-#windowDragHandle:hover { opacity: 1; border-color: var(--accent); }
-#windowDragHandle[hidden], body.hide #windowDragHandle { display: none; }
+body.hide:not(.obs-hide-border) .frame-left .bezel-label {
+  display: block;
+}
 
-/* ---------- SHOW PANEL FLOATING TRIGGER (OBS Clean Auto-Fade) ---------- */
-#toggle {
-  position: fixed; top: 12px; right: 12px; z-index: 8;
-  opacity: 0; visibility: hidden;
-  padding: 7px 14px;
-  border: 2px solid var(--accent);
-  border-radius: 999px;
-  background: var(--panel); color: var(--text);
-  font: 700 12px/1 var(--font-display);
-  letter-spacing: .04em; text-transform: uppercase;
-  box-shadow: 0 4px 0 var(--shadow-hard);
-  transition: opacity .18s, visibility .18s, transform .14s;
+/* OBS Clean Border Mode: removes ALL 4 frame sides ONLY when panel is closed for pure OBS capture */
+body.hide.obs-hide-border #studioShell {
+  border-width: 0;
+  border-color: transparent;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  grid-template-areas: "stage";
 }
-body.hide #toggle { opacity: 0; visibility: visible; }
-body.hide:hover #toggle, body.hide #toggle:hover, body.hide #toggle:focus-visible { opacity: .96; }
+body.hide.obs-hide-border .frame-top,
+body.hide.obs-hide-border .frame-side,
+body.hide.obs-hide-border .frame-bottom,
+body.hide.obs-hide-border #panelResizer,
+body.hide.obs-hide-border #panel {
+  display: none !important;
+}
 
-/* ---------- ANIME STUDIO PANEL (500px HUD, Zero Stage Shadow Bleed) ---------- */
-#panel {
-  position: fixed; z-index: 6; top: 0; right: 0; bottom: 0; width: var(--sidebar-width);
+/* ---------- TOP FRAME BAR (Unified Studio Header + Window Drag Bar) ---------- */
+.frame-top {
+  grid-area: top;
+  position: relative; z-index: 5;
   display: flex; flex-direction: column;
+  min-width: 0;
   background-color: var(--panel);
   background-image:
-    radial-gradient(circle at 100% 0%, var(--accent-soft), transparent 42%),
-    radial-gradient(circle at 0% 100%, var(--accent-2-soft), transparent 38%);
-  border-left: 2.5px solid var(--accent);
-  box-shadow: none;
-  contain: layout style;
-  transition: transform .22s cubic-bezier(.22, 1, .36, 1), visibility .22s;
+    radial-gradient(var(--halftone) 1.25px, transparent 1.25px),
+    linear-gradient(90deg, var(--accent-soft) 0%, var(--panel-header) 34%, var(--panel-header) 74%, var(--accent-2-soft) 100%);
+  background-size: 10px 10px, 100% 100%;
+  border-bottom: 2.5px solid var(--line);
+  user-select: none;
+  transition: border-color .18s;
 }
-#panel::before {
-  content: "";
-  flex: 0 0 6px;
+body.editing:not(.hide) .frame-top {
+  border-bottom-color: var(--accent-2);
+}
+.frame-stripe {
+  flex: 0 0 5px;
   background: repeating-linear-gradient(
     -45deg,
     var(--stripe-a) 0 14px,
     var(--stripe-b) 14px 28px
   );
-  box-shadow: 0 2px 12px var(--accent-glow);
+  box-shadow: 0 1px 10px var(--accent-glow);
 }
-body.hide #panel {
-  transform: translateX(calc(100% + 24px));
-  border-left-color: transparent;
-  box-shadow: none;
-  visibility: hidden;
-  pointer-events: none;
+.frame-top-inner {
+  flex: 1 1 auto; min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 10px;
+  padding: 0 12px;
 }
+.frame-top.draggable { cursor: move; }
+.frame-top.draggable button { cursor: pointer; }
 
-.panel-header {
-  position: relative; z-index: 2; flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-height: 64px; padding: 12px 18px;
-  background:
-    radial-gradient(var(--halftone) 1.3px, transparent 1.3px) 0 0 / 10px 10px,
-    var(--panel-header);
-  border-bottom: 2px solid var(--line);
-  backdrop-filter: blur(12px);
-}
-.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-mark {
   display: grid; place-items: center; flex: 0 0 auto;
-  width: 38px; height: 38px;
-  border: 2px solid #ffffffaa;
+  width: 32px; height: 32px;
   border-radius: 9px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff; font-size: 18px; font-weight: 800;
-  transform: skewX(-10deg);
-  box-shadow: 3px 3px 0 var(--shadow-hard), 0 0 16px var(--accent-glow);
-  text-shadow: 0 1px 3px #0008;
+  overflow: hidden;
+  box-shadow: 2px 2px 0 var(--shadow-hard), 0 0 14px var(--accent-glow);
+}
+.brand-mark img {
+  width: 100%; height: 100%; display: block; object-fit: contain;
+  user-select: none; -webkit-user-drag: none;
 }
 .brand-copy { min-width: 0; }
-.brand-title-row { display: flex; align-items: center; gap: 9px; }
+.brand-title-row { display: flex; align-items: center; gap: 8px; }
 .brand-title {
-  margin: 0; font: 700 18px/1.1 var(--font-display);
+  margin: 0; font: 700 16px/1.1 var(--font-display);
   letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
   background: linear-gradient(90deg, var(--text) 35%, var(--accent) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .live-pill {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 4px 9px;
+  padding: 3px 8px;
   border: 2px solid var(--line);
   border-radius: 5px;
   background: var(--surface-raised);
   color: var(--muted);
-  font: 700 10px/1 var(--font-mono);
+  font: 700 9.5px/1 var(--font-mono);
   letter-spacing: .06em;
   transform: skewX(-10deg);
   white-space: nowrap;
   box-shadow: 2px 2px 0 var(--shadow-hard);
 }
 .live-pill::before {
-  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
   background: currentColor;
 }
 .live-pill[data-state="standby"] {
@@ -335,12 +362,50 @@ body.hide #panel {
   to { filter: brightness(1.22); }
 }
 
-.header-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.frame-drag-zone {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 0; height: 100%; overflow: hidden;
+  padding: 0 8px;
+}
+.drag-grip {
+  display: inline-grid; place-items: center; flex: 0 0 auto;
+  width: 20px; height: 20px; border-radius: 5px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 12px; line-height: 1;
+}
+.drag-grip[hidden] { display: none; }
+.layer-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 10px/1 var(--font-mono);
+  letter-spacing: .07em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.layer-chip::before {
+  content: ""; width: 6px; height: 6px; border-radius: 2px;
+  background: var(--accent); transform: rotate(45deg); flex: 0 0 auto;
+}
+body.editing:not(.hide) .layer-chip {
+  border-color: var(--accent-2);
+  background: var(--accent-2-soft);
+  color: var(--text);
+}
+body.editing:not(.hide) .layer-chip::before {
+  background: var(--accent-2);
+}
+
+.header-actions { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
 .icon-btn {
   display: grid; place-items: center;
-  width: 32px; min-width: 32px; height: 32px; min-height: 32px;
+  width: 30px; min-width: 30px; height: 30px; min-height: 30px;
   padding: 0; border-radius: 7px;
   font: 700 13px/1 var(--font-mono);
+  box-shadow: 0 2px 0 var(--shadow-hard);
 }
 .icon-btn[aria-pressed="true"] {
   border-color: var(--accent);
@@ -355,26 +420,271 @@ body.hide #panel {
 .win-bar { display: inline-flex; align-items: center; gap: 5px; }
 #winClose[hidden] { display: none; }
 
+/* ---------- LEFT & RIGHT LAYER FRAME BEZELS (Matching Sculpted Side Borders) ---------- */
+.frame-side {
+  position: relative; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 14px 0;
+  background-color: var(--panel);
+  background-image:
+    radial-gradient(var(--halftone) 1.1px, transparent 1.1px),
+    linear-gradient(180deg, var(--accent-soft) 0%, transparent 22%, transparent 78%, var(--accent-2-soft) 100%);
+  background-size: 8px 8px, 100% 100%;
+  user-select: none;
+  transition: border-color .18s;
+}
+.frame-left {
+  grid-area: left;
+  display: flex;
+  padding-left: 5px;
+  border-right: 2.5px solid var(--line);
+}
+.frame-left::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--stripe-a) 0 14px,
+    var(--stripe-b) 14px 28px
+  );
+  box-shadow: 1px 0 10px var(--accent-soft);
+}
+.frame-right {
+  grid-area: right;
+  display: flex;
+  padding-right: 5px;
+  border-left: 2.5px solid var(--line);
+}
+.frame-right::after {
+  content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--stripe-a) 0 14px,
+    var(--stripe-b) 14px 28px
+  );
+  box-shadow: -1px 0 10px var(--accent-soft);
+}
+body.editing:not(.hide) .frame-left { border-right-color: var(--accent-2); }
+body.editing:not(.hide) .frame-right { border-left-color: var(--accent-2); }
+
+.bezel-tick {
+  width: 4px; height: 26px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 8px var(--accent-soft);
+  opacity: .82;
+}
+.bezel-label {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  color: var(--muted); opacity: .75;
+  font: 700 9.5px/1 var(--font-mono);
+  letter-spacing: .16em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden;
+}
+.frame-right .bezel-label { transform: none; }
+
+/* ---------- BOTTOM FRAME BAR (Completes the 4-Sided Studio Layer Box) ---------- */
+.frame-bottom {
+  grid-area: bot;
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0 14px 5px;
+  background-color: var(--panel);
+  background-image:
+    radial-gradient(var(--halftone) 1.1px, transparent 1.1px),
+    linear-gradient(90deg, var(--accent-soft) 0%, var(--panel) 28%, var(--panel) 72%, var(--accent-2-soft) 100%);
+  background-size: 10px 10px, 100% 100%;
+  border-top: 2.5px solid var(--line);
+  user-select: none;
+  transition: border-color .18s;
+}
+.frame-bottom::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--stripe-a) 0 14px,
+    var(--stripe-b) 14px 28px
+  );
+  box-shadow: 0 -1px 10px var(--accent-soft);
+}
+body.editing:not(.hide) .frame-bottom {
+  border-top-color: var(--accent-2);
+}
+.frame-bottom-left, .frame-bottom-right {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+}
+.layer-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--muted);
+}
+.layer-dot[data-state="standby"] {
+  background: var(--success);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--success) 75%, transparent);
+}
+.layer-dot[data-state="onair"] {
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent-2-glow);
+}
+.frame-meta {
+  font: 700 10.5px/1 var(--font-display);
+  letter-spacing: .04em; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.frame-meta.mono {
+  font-family: var(--font-mono); color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.frame-meta.muted { color: var(--muted); font-weight: 600; }
+.frame-sep { color: var(--line); font-weight: 700; flex: 0 0 auto; }
+.frame-edit-badge {
+  padding: 2px 7px; border-radius: 4px;
+  background: var(--accent-2); color: #fff;
+  font: 700 9.5px/1.1 var(--font-mono); letter-spacing: .06em;
+  transform: skewX(-8deg); white-space: nowrap;
+}
+.frame-edit-badge[hidden] { display: none; }
+.frame-hint {
+  color: var(--muted);
+  font: 700 10px/1 var(--font-mono);
+  letter-spacing: .03em; white-space: nowrap;
+}
+
+/* ---------- STAGE VIEWPORT LAYER (100% OBS Chroma-Key & Transparency Safe) ---------- */
+#stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0; min-height: 0;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #00b140;
+}
+#char {
+  height: 76%; width: auto; max-height: 84%; max-width: 88%;
+  object-fit: contain;
+  will-change: transform, opacity;
+  user-select: none; -webkit-user-drag: none; touch-action: none;
+  pointer-events: auto; cursor: default;
+}
+body.editing:not(.hide) #char {
+  cursor: grab;
+  outline: 2.5px dashed var(--accent);
+  outline-offset: 8px;
+  border-radius: 12px;
+}
+#char:active { cursor: grabbing; }
+
+/* ---------- DRAGGABLE PANEL SPLITTER ---------- */
+.panel-resizer {
+  grid-area: resizer;
+  position: relative; z-index: 5;
+  display: grid; place-items: center;
+  background: var(--panel);
+  border-left: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-right: 2px solid var(--line);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  transition: background-color .15s, border-color .15s;
+}
+.panel-resizer span {
+  width: 3px; height: 34px; border-radius: 999px;
+  background: var(--line);
+  transition: background-color .15s, height .15s, width .15s, box-shadow .15s;
+}
+.panel-resizer:hover,
+.panel-resizer.dragging {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  border-left-color: var(--accent);
+  border-right-color: var(--accent);
+}
+.panel-resizer:hover span,
+.panel-resizer.dragging span {
+  background: var(--accent);
+  height: 52px;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+body.editing:not(.hide) .panel-resizer { border-right-color: var(--accent-2); }
+
+/* ---------- SHOW PANEL FLOATING TRIGGER (OBS Clean Auto-Fade) ---------- */
+#toggle {
+  position: fixed; top: 34px; left: 34px; z-index: 8;
+  opacity: 0; visibility: hidden;
+  min-height: 34px; padding: 7px 14px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--panel); color: var(--text);
+  font: 700 11.5px/1 var(--font-display);
+  letter-spacing: .04em; text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--shadow-hard);
+  transition: opacity .18s, visibility .18s, transform .14s;
+}
+body.hide.obs-hide-border #toggle { top: 14px; left: 14px; }
+body.hide #toggle { opacity: 0; visibility: visible; }
+body.hide:hover #toggle, body.hide #toggle:hover, body.hide #toggle:focus-visible { opacity: .96; }
+
+/* ---------- OBS NOTE BANNER (Closed-Panel Reminder; Hidden in OBS Clean Mode or via Settings) ---------- */
+.obs-note-ico { flex: 0 0 auto; font-size: 14px; line-height: 1.25; }
+
+#obsFloatingNote {
+  position: fixed; left: 50%; bottom: 36px; z-index: 7;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100vw - 72px));
+  display: none; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-header);
+  color: var(--text);
+  font-size: 11.5px; font-weight: 700; line-height: 1.35;
+  box-shadow: 0 4px 0 var(--shadow-hard), 0 10px 26px #0008;
+  backdrop-filter: blur(10px);
+}
+body.hide:not(.obs-hide-border):not(.no-obs-note) #obsFloatingNote {
+  display: flex;
+}
+#obsFloatingNote .obs-float-dismiss {
+  flex: 0 0 auto; min-width: 26px; width: 26px; height: 26px; min-height: 26px;
+  padding: 0; border-radius: 6px; font-size: 11px; color: var(--muted);
+  box-shadow: none;
+}
+#obsFloatingNote .obs-float-dismiss:hover {
+  border-color: var(--accent-2); background: var(--accent-2); color: #fff;
+}
+
+/* ---------- ANIME STUDIO CONTROL DECK (#panel — Container-Queried & Docked Inside Frame) ---------- */
+#panel {
+  grid-area: panel;
+  position: relative; z-index: 4;
+  min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  background-color: var(--panel);
+  background-image:
+    radial-gradient(circle at 100% 0%, var(--accent-soft), transparent 44%),
+    radial-gradient(circle at 0% 100%, var(--accent-2-soft), transparent 38%);
+  box-shadow: none;
+  container-type: inline-size;
+  container-name: panel;
+  overflow: hidden;
+}
+
 /* ---------- PERSISTENT LIVE AUDIO & STATUS COCKPIT (GPU Composited Meter) ---------- */
 .mic-dock {
   flex: 0 0 auto;
-  padding: 13px 18px;
+  padding: 11px 14px;
   background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
   border-bottom: 2px solid var(--line);
 }
 .mic-dock-top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 14px; align-items: center;
+  gap: 10px; align-items: center;
 }
 .mic-dock #start {
-  width: auto; min-height: 38px; margin: 0; padding: 6px 18px;
-  font-size: 13px; white-space: nowrap;
-  box-shadow: 0 3px 0 var(--accent-strong), 0 0 18px var(--accent-glow);
+  width: auto; min-height: 36px; margin: 0; padding: 6px 14px;
+  font-size: 12.5px; white-space: nowrap;
+  box-shadow: 0 3px 0 var(--accent-strong), 0 0 16px var(--accent-glow);
 }
 .meter-wrap { min-width: 0; }
 .meter {
-  position: relative; height: 20px; margin: 0; overflow: hidden;
+  position: relative; height: 18px; margin: 0; overflow: hidden;
   border: 2px solid var(--line); border-radius: 7px;
   background: var(--meter-bg);
   box-shadow: inset 0 2px 6px #0008;
@@ -406,12 +716,12 @@ body.hide #panel {
   box-shadow: 0 0 0 1px #fff, 0 0 10px var(--accent-2-glow);
 }
 #status {
-  margin-top: 9px; padding: 6px 11px;
+  margin-top: 8px; padding: 5px 10px;
   border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
   border-left: 4px solid var(--accent);
   border-radius: 4px 8px 8px 4px;
   background: var(--panel);
-  color: var(--muted); font-size: 11.5px; font-weight: 700;
+  color: var(--muted); font-size: 11px; font-weight: 700;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -419,26 +729,27 @@ body.hide #panel {
 /* ---------- 4 STRIKING ANIME MECHA TABS ---------- */
 .deck-tabs {
   flex: 0 0 auto;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
-  padding: 11px 18px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  padding: 9px 14px;
   background: var(--panel);
   border-bottom: 2px solid var(--line);
 }
 .deck-tab {
   position: relative;
-  display: flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 42px; padding: 6px 8px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 38px; padding: 5px 6px;
   border-radius: 0;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
   background: var(--surface);
   border: 2px solid var(--line);
   box-shadow: none;
   color: var(--muted);
-  font: 700 12px/1.15 var(--font-display);
+  font: 700 11.5px/1.15 var(--font-display);
   letter-spacing: .03em; text-transform: uppercase;
   text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.deck-tab .tab-ico { font-size: 14px; line-height: 1; }
+.deck-tab .tab-ico { font-size: 13.5px; line-height: 1; flex: 0 0 auto; }
+.deck-tab > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .deck-tab:hover { border-color: var(--accent); color: var(--text); }
 .deck-tab[aria-selected="true"] {
   border-color: var(--accent);
@@ -459,7 +770,7 @@ body.hide #panel {
 
 .panel-scroll {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  padding: 18px 18px 28px;
+  padding: 14px 14px 24px;
   scrollbar-color: var(--accent) transparent; scrollbar-width: thin;
 }
 
@@ -925,17 +1236,131 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
 .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .editor-actions .primary { width: auto; margin: 0 0 0 auto; padding-inline: 18px; }
 
-@media (max-width: 760px) {
-  :root, html[data-theme] { --sidebar-width: min(460px, calc(100vw - 44px)); }
-  .panel-scroll { padding: 12px; }
-  .set-uploads { grid-template-columns: 1fr; }
-  .gest { grid-template-columns: 48px minmax(0, 1fr); }
-  .gest-controls { grid-column: 1 / -1; justify-content: flex-end; }
+/* ---------- CONTAINER-QUERIED CONTROL PANEL RESPONSIVENESS ---------- */
+@container panel (max-width: 430px) {
+  .mic-dock { padding: 9px 10px; }
+  .mic-dock #start { padding: 5px 11px; font-size: 12px; min-height: 34px; }
+  .deck-tabs { gap: 5px; padding: 7px 10px; }
+  .deck-tab {
+    flex-direction: column; gap: 2px;
+    min-height: 44px; padding: 4px 3px;
+    font-size: 10px; letter-spacing: .02em;
+  }
+  .deck-tab .tab-ico { font-size: 14px; }
+  .panel-scroll { padding: 10px 10px 20px; }
+  .section { margin-bottom: 12px; }
+  .section > summary { min-height: 42px; padding: 0 36px 0 12px; font-size: 13px; }
+  .section-content { padding: 12px; gap: 9px; }
+  label.row { padding: 10px 11px; }
+  label.row > span { font-size: 12.5px; }
 }
-@media (max-height: 520px) {
-  .mic-dock { padding: 6px 12px; }
-  #status { margin-top: 5px; padding: 4px 8px; }
+@container panel (max-width: 375px) {
+  .set { grid-template-columns: auto 44px minmax(0, 1fr) auto; gap: 8px; padding: 10px; }
+  .set-thumb { width: 44px; height: 44px; }
+  .set-uploads { gap: 5px; }
+  .set-uploads .file { padding: 5px 4px; font-size: 11px; gap: 3px; }
+  .gest { grid-template-columns: 48px minmax(0, 1fr); padding: 9px 10px; }
+  .gest-controls { grid-column: 1 / -1; justify-content: flex-end; }
+  .ex { grid-template-columns: 36px auto minmax(0, 1fr) auto; gap: 6px; padding: 10px; }
+  .ex-emoji-btn { width: 36px; height: 34px; min-height: 34px; font-size: 17px; }
+  .ex .opts { grid-template-columns: minmax(0, 1fr) 54px auto auto; gap: 6px; }
+  .keybtn { min-width: 42px; padding: 4px 7px; font-size: 11px; }
+  .window-actions { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+}
+@container panel (max-width: 315px) {
+  .mic-dock-top { grid-template-columns: 1fr; gap: 7px; }
+  .mic-dock #start { width: 100%; }
+  .set-uploads { grid-template-columns: 1fr; }
+  .two-col-btns, .theme-grid { grid-template-columns: 1fr; }
+}
+@container panel (min-width: 580px) {
+  #sets, #exprs, #gest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .theme-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ---------- VIEWPORT RESPONSIVE BREAKPOINTS ---------- */
+@media (max-width: 900px) {
+  #studioShell {
+    --frame-top: 48px;
+    --frame-bottom: 32px;
+    --frame-left-outer: 16px;
+    --frame-side: 16px;
+    --frame-closed: 20px;
+    --resizer-size: 7px;
+    --sidebar-width: clamp(275px, var(--sidebar-width-custom, 44vw), min(420px, calc(100vw - 210px)));
+  }
+  .bezel-label { display: none; }
+  .hide-sm { display: none; }
+}
+@media (max-width: 700px) and (min-height: 600px), (max-width: 540px) {
+  #studioShell {
+    --frame-top: 46px;
+    --frame-bottom: 30px;
+    --frame-side: 18px;
+    --frame-closed: 18px;
+    --resizer-size: 8px;
+    --panel-height: clamp(210px, var(--panel-height-custom, 46vh), calc(100vh - 200px));
+    grid-template-columns: var(--frame-side) minmax(0, 1fr) var(--frame-side);
+    grid-template-rows: var(--frame-top) minmax(140px, 1fr) var(--resizer-size) var(--panel-height) var(--frame-bottom);
+    grid-template-areas:
+      "top     top     top"
+      "left    stage   right"
+      "resizer resizer resizer"
+      "panel   panel   panel"
+      "bot     bot     bot";
+  }
+  .frame-left,
+  .frame-right { display: flex; }
+  .bezel-label { display: none; }
+  .panel-resizer {
+    cursor: ns-resize;
+    border-left: 0; border-right: 0;
+    border-top: 2px solid var(--line);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  }
+  .panel-resizer span { width: 36px; height: 3px; }
+  .panel-resizer:hover,
+  .panel-resizer.dragging {
+    border-top-color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .panel-resizer:hover span,
+  .panel-resizer.dragging span { width: 56px; height: 3px; }
+  body.editing:not(.hide) .panel-resizer {
+    border-top-color: var(--accent-2);
+    border-left-color: transparent;
+    border-right-color: transparent;
+  }
+  body.drawer-collapsed:not(.hide) #studioShell {
+    grid-template-rows: var(--frame-top) minmax(0, 1fr) var(--frame-bottom);
+    grid-template-areas:
+      "top  top   top"
+      "left stage right"
+      "bot  bot   bot";
+  }
+}
+@media (max-width: 660px) {
+  .frame-drag-zone { display: none; }
+  .hide-xs { display: none; }
+  .frame-top-inner { grid-template-columns: minmax(0, 1fr) auto; padding: 0 8px; }
+  .brand-title { font-size: 14px; }
+  .brand-mark { width: 26px; height: 26px; font-size: 13px; }
+  .icon-btn { width: 28px; min-width: 28px; height: 28px; min-height: 28px; font-size: 12px; }
+}
+@media (max-height: 540px) {
+  #studioShell {
+    --frame-top: 44px;
+    --frame-bottom: 28px;
+    --frame-left-outer: 10px;
+    --frame-side: 14px;
+    --frame-closed: 16px;
+  }
+  .bezel-label { display: none; }
+  .mic-dock { padding: 7px 10px; }
+  #status { margin-top: 5px; padding: 4px 8px; font-size: 10.5px; }
+  .deck-tabs { padding: 6px 10px; }
   .deck-tab { min-height: 34px; }
+  .panel-scroll { padding: 10px 10px 16px; }
 }
 @media (max-width: 520px) {
   .editor-tools { grid-template-columns: 1fr; }
@@ -952,59 +1377,86 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
 </style>
 </head>
 <body>
-<div id="stage">
-  <img id="char" alt="Karakter" decoding="async">
-</div>
-<div id="windowDragHandle" hidden>Seret di sini untuk memindahkan jendela</div>
-<button id="toggle" type="button" title="Tampilkan panel (H)">Panel</button>
-
-<aside id="panel" aria-label="KiraTuber" data-active-tab="suara">
-  <header class="panel-header">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      <div class="brand-copy">
-        <div class="brand-title-row">
-          <h1 class="brand-title">KiraTuber</h1>
-          <span id="liveBadge" class="live-pill" data-state="off">MIC MATI</span>
+<div id="studioShell">
+  <header class="frame-top" id="windowDragHandle">
+    <div class="frame-stripe" aria-hidden="true"></div>
+    <div class="frame-top-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="logo.png" alt="">
+        </span>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">KiraTuber</h1>
+            <span id="liveBadge" class="live-pill" data-state="off">MIC MATI</span>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <button id="panelHide" class="icon-btn" type="button" title="Sembunyikan panel" aria-label="Sembunyikan panel">⇥</button>
-      <span class="win-bar" id="tauriControls">
-        <button id="winMin" class="icon-btn" type="button" title="Perkecil jendela" aria-label="Perkecil jendela">─</button>
-        <button id="winMax" class="icon-btn" type="button" aria-pressed="false" title="Maksimalkan jendela" aria-label="Maksimalkan jendela">□</button>
-        <button id="winClose" class="icon-btn danger" type="button" hidden title="Tutup aplikasi" aria-label="Tutup aplikasi">✕</button>
-      </span>
+
+      <div class="frame-drag-zone" aria-hidden="true">
+        <span id="dragGrip" class="drag-grip" hidden>⠿</span>
+        <span id="topLayerChip" class="layer-chip">LAYER 01 · STAGE</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="drawerToggle" class="icon-btn" type="button" aria-pressed="false" title="Lipat dek kontrol" aria-label="Lipat dek kontrol">◫</button>
+        <button id="panelHide" class="icon-btn" type="button" title="Sembunyikan panel" aria-label="Sembunyikan panel">⇤</button>
+        <span class="win-bar" id="tauriControls">
+          <button id="winMin" class="icon-btn" type="button" title="Perkecil jendela" aria-label="Perkecil jendela">─</button>
+          <button id="winMax" class="icon-btn" type="button" aria-pressed="false" title="Maksimalkan jendela" aria-label="Maksimalkan jendela">□</button>
+          <button id="winClose" class="icon-btn danger" type="button" hidden title="Tutup aplikasi" aria-label="Tutup aplikasi">✕</button>
+        </span>
+      </div>
     </div>
   </header>
 
-  <section class="mic-dock" aria-label="Monitor mikrofon langsung">
-    <div class="mic-dock-top">
-      <button class="primary" id="start" type="button">Mulai mikrofon</button>
-      <div class="meter-wrap">
-        <div class="meter" id="meter" role="meter" aria-label="Level mikrofon" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div>
+  <div class="frame-side frame-left" aria-hidden="true">
+    <span class="bezel-tick"></span>
+    <span class="bezel-label">STAGE // LAYER</span>
+    <span class="bezel-tick"></span>
+  </div>
+
+  <main id="stage" aria-label="Panggung karakter">
+    <img id="char" alt="Karakter" decoding="async">
+  </main>
+
+  <div class="frame-side frame-right" aria-hidden="true">
+    <span class="bezel-tick"></span>
+    <span class="bezel-label">STAGE // LAYER</span>
+    <span class="bezel-tick"></span>
+  </div>
+
+  <div id="panelResizer" class="panel-resizer" role="separator" aria-orientation="vertical" title="Seret untuk ubah ukuran panel (klik 2x untuk reset)" aria-label="Ubah ukuran panel">
+    <span></span>
+  </div>
+
+  <aside id="panel" aria-label="KiraTuber" data-active-tab="suara">
+    <section class="mic-dock" aria-label="Monitor mikrofon langsung">
+      <div class="mic-dock-top">
+        <button class="primary" id="start" type="button">Mulai mikrofon</button>
+        <div class="meter-wrap">
+          <div class="meter" id="meter" role="meter" aria-label="Level mikrofon" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div>
+        </div>
       </div>
-    </div>
-    <div id="status" role="status" aria-live="polite">Mikrofon belum aktif.</div>
-  </section>
+      <div id="status" role="status" aria-live="polite">Mikrofon belum aktif.</div>
+    </section>
 
-  <nav class="deck-tabs" role="tablist" aria-label="Kategori kontrol studio">
-    <button class="deck-tab" type="button" role="tab" data-tab="suara" aria-selected="true">
-      <span class="tab-ico" aria-hidden="true">🎙️</span><span>Suara &amp; Gerak</span>
-    </button>
-    <button class="deck-tab" type="button" role="tab" data-tab="karakter" aria-selected="false">
-      <span class="tab-ico" aria-hidden="true">👤</span><span>Karakter</span>
-    </button>
-    <button class="deck-tab" type="button" role="tab" data-tab="aksi" aria-selected="false">
-      <span class="tab-ico" aria-hidden="true">✨</span><span>Ekspresi</span>
-    </button>
-    <button class="deck-tab" type="button" role="tab" data-tab="sistem" aria-selected="false">
-      <span class="tab-ico" aria-hidden="true">⚙️</span><span>Layar &amp; App</span>
-    </button>
-  </nav>
+    <nav class="deck-tabs" role="tablist" aria-label="Kategori kontrol studio">
+      <button class="deck-tab" type="button" role="tab" data-tab="suara" aria-selected="true">
+        <span class="tab-ico" aria-hidden="true">🎙️</span><span>Suara &amp; Gerak</span>
+      </button>
+      <button class="deck-tab" type="button" role="tab" data-tab="karakter" aria-selected="false">
+        <span class="tab-ico" aria-hidden="true">👤</span><span>Karakter</span>
+      </button>
+      <button class="deck-tab" type="button" role="tab" data-tab="aksi" aria-selected="false">
+        <span class="tab-ico" aria-hidden="true">✨</span><span>Ekspresi</span>
+      </button>
+      <button class="deck-tab" type="button" role="tab" data-tab="sistem" aria-selected="false">
+        <span class="tab-ico" aria-hidden="true">⚙️</span><span>Layar &amp; App</span>
+      </button>
+    </nav>
 
-  <div class="panel-scroll">
+    <div class="panel-scroll">
     <!-- ==================== TAB 1: SUARA & GERAK ==================== -->
     <details class="section" data-group="suara" open>
       <summary data-mod="01">Mikrofon</summary>
@@ -1124,6 +1576,8 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
           <button id="maximized" type="button" aria-pressed="false">Maksimalkan</button>
           <button id="windowed" type="button" aria-pressed="false">Mode jendela</button>
         </div>
+        <label><span>Sembunyikan border untuk OBS</span><input type="checkbox" id="obsHideBorder"></label>
+        <label><span>Tampilkan catatan OBS</span><input type="checkbox" id="showObsNote"></label>
         <div class="hkrow"><span>Hotkey sembunyikan panel</span><span id="hideslot"></span></div>
         <div id="winbox" hidden>
           <label><span>Selalu di atas jendela lain</span><input type="checkbox" id="ontop"></label>
@@ -1144,16 +1598,40 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
         </div>
         <span class="sub-label">Bahasa / Language</span>
         <select id="language" aria-label="Bahasa / Language">
-          <option value="id">Bahasa Indonesia</option>
           <option value="en">English</option>
+          <option value="id">Bahasa Indonesia</option>
         </select>
         <button class="section-reset" type="button" data-reset-section="appearance">Reset bagian</button>
       </div>
     </details>
 
     <button id="reset" class="secondary" type="button" style="width:100%;margin:4px 0 20px">Reset semua pengaturan</button>
-  </div>
-</aside>
+    </div>
+  </aside>
+
+  <footer class="frame-bottom" aria-label="Status panggung">
+    <div class="frame-bottom-left">
+      <span class="layer-dot" id="layerDot" data-state="off" aria-hidden="true"></span>
+      <span class="frame-meta" id="stageCharMeta">Karakter 1</span>
+      <span class="frame-sep" aria-hidden="true">·</span>
+      <span class="frame-meta mono" id="stageScaleMeta">100%</span>
+      <span class="frame-sep hide-xs" aria-hidden="true">·</span>
+      <span class="frame-meta muted hide-xs" id="stageBgMeta">Hijau (chroma key)</span>
+    </div>
+    <div class="frame-bottom-right">
+      <span class="frame-edit-badge" id="stageEditBadge" hidden>EDIT POSISI</span>
+      <span class="frame-hint hide-sm" id="stageHideHint">[H] Sembunyikan panel</span>
+    </div>
+  </footer>
+</div>
+
+<button id="toggle" type="button" title="Tampilkan panel (H)">Panel</button>
+
+<div id="obsFloatingNote" role="note">
+  <span class="obs-note-ico" aria-hidden="true">💡</span>
+  <span>Catatan OBS: Border masih terlihat. Aktifkan "Sembunyikan border untuk OBS" di pengaturan sebelum dipasang ke OBS.</span>
+  <button id="obsFloatDismissBtn" class="obs-float-dismiss" type="button" title="Hilangkan catatan ini (bisa diaktifkan lagi di pengaturan)" aria-label="Hilangkan catatan ini">✕</button>
+</div>
 
 <div id="emojiModal" hidden>
   <section class="emoji-card" role="dialog" aria-modal="true" aria-labelledby="emojiModalTitle">
@@ -1260,8 +1738,8 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     {
       scale: 1, breath: true, blinkEnabled: true, blinkRandom: true,
       bg: '#00b140', active: 0, mic: '', noiseReduction: true, noiseGate: 0,
-      lang: 'id', theme: 'schale-dark', themeV2: true, tab: 'suara',
-      noFrame: true, onTop: false,
+      lang: 'en', langV2: true, theme: 'schale-dark', themeV2: true, tab: 'suara',
+      obsHideBorder: false, showObsNote: true, noFrame: true, onTop: false,
       keys: ACTIONS.map((a, i) => ({ t: a[0], d: 2, k: String(i + 1) })),
       charKeys: ['q', 'w', 'e', 'r'], hideKey: 'h', resetKey: 'ctrl+o',
       charX: 0, charY: 0,
@@ -1277,13 +1755,20 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
       raw.theme = 'schale-dark';
       raw.themeV2 = true;
     }
+    if (!raw.langV2) {
+      raw.lang = 'en';
+      raw.langV2 = true;
+    }
     Object.assign(cfg, raw);
   } catch (error) {
     settingsLoadError = error;
   }
 
   // Sanitasi ketat agar tidak pernah ada nilai NaN / korup
-  if (cfg.lang !== 'en' && cfg.lang !== 'id') cfg.lang = 'id';
+  if (cfg.lang !== 'en' && cfg.lang !== 'id') cfg.lang = DEF.lang;
+  cfg.langV2 = true;
+  if (typeof cfg.obsHideBorder !== 'boolean') cfg.obsHideBorder = DEF.obsHideBorder;
+  if (typeof cfg.showObsNote !== 'boolean') cfg.showObsNote = DEF.showObsNote;
   if (!THEMES.includes(cfg.theme)) cfg.theme = DEF.theme;
   if (!TABS.includes(cfg.tab)) cfg.tab = DEF.tab;
   if (typeof cfg.breath !== 'boolean') cfg.breath = DEF.breath;
@@ -1540,10 +2025,27 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     'Perkecil jendela': 'Minimize window',
     'Maksimalkan jendela': 'Maximize window',
     'Kembalikan ukuran jendela': 'Restore window size',
-    'Tutup aplikasi': 'Close application'
+    'Tutup aplikasi': 'Close application',
+    'Lipat dek kontrol': 'Collapse control deck',
+    'Buka dek kontrol': 'Expand control deck',
+    'Sembunyikan border untuk OBS': 'Hide border for OBS',
+    'Tampilkan catatan OBS': 'Show OBS note',
+    'Hilangkan catatan ini (bisa diaktifkan lagi di pengaturan)': 'Hide this note (can be re-enabled in settings)',
+    'Hilangkan catatan ini': 'Hide this note',
+    'Catatan OBS: Border masih terlihat. Aktifkan "Sembunyikan border untuk OBS" di pengaturan sebelum dipasang ke OBS.': 'OBS Note: The border is still visible. Enable "Hide border for OBS" in settings before capturing in OBS.',
+    'Border disembunyikan (siap untuk OBS).': 'Border hidden (ready for OBS).',
+    'Border bingkai ditampilkan kembali.': 'Frame border shown again.',
+    'Ubah ukuran panel': 'Resize panel',
+    'Seret untuk ubah ukuran panel (klik 2x untuk reset)': 'Drag to resize panel (double-click to reset)',
+    'Panggung karakter': 'Character stage',
+    'Status panggung': 'Stage status',
+    'EDIT POSISI': 'EDITING',
+    'LAYER 01 · STAGE': 'LAYER 01 · STAGE',
+    'LAYER 01 · EDIT': 'LAYER 01 · EDIT'
   };
 
   const DYNAMIC_PATTERNS = [
+    [/^\[(.+)\] Sembunyikan panel$/, '[$1] Hide panel'],
     [/^Mikrofon (\d+)$/, 'Microphone $1'],
     [/^Karakter (\d+)$/, 'Character $1'],
     [/^Karakter (\d+) - (Diam|Kedip|Bicara)$/, (_, n, kind) => `Character ${n} - ${kind === 'Diam' ? 'Idle' : kind === 'Bicara' ? 'Talking' : 'Blink'}`],
@@ -2143,6 +2645,7 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
         b.classList.remove('wait');
       }
     });
+    updateStageTelemetry();
   }
   function keyButton(id) {
     const b = document.createElement('button');
@@ -2262,10 +2765,27 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     rebuildHotkeyMap();
   }
 
+  function updateStageTelemetry() {
+    const charMeta = $('stageCharMeta');
+    if (charMeta) setTranslatableText(charMeta, 'Karakter ' + (cfg.active + 1));
+    const scaleMeta = $('stageScaleMeta');
+    if (scaleMeta) scaleMeta.textContent = Math.round(cfg.scale * 100) + '%';
+    const bgSelect = $('bg');
+    const bgMeta = $('stageBgMeta');
+    if (bgMeta && bgSelect) {
+      const opt = bgSelect.options[bgSelect.selectedIndex];
+      const bgLabel = opt ? (originalText.get(opt.firstChild) || opt.textContent) : '';
+      if (bgLabel) setTranslatableText(bgMeta, bgLabel);
+    }
+    const hideHint = $('stageHideHint');
+    if (hideHint) setTranslatableText(hideHint, `[${pretty(cfg.hideKey)}] Sembunyikan panel`);
+  }
+
   function setActive(i) {
     cfg.active = i;
     const saved = saveNow();
     [...$('sets').children].forEach((r, n) => r.classList.toggle('active', n === i));
+    updateStageTelemetry();
     return saved;
   }
 
@@ -2320,6 +2840,7 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
       stageEl.style.background = cfg.bg === 'image' ? DEF.bg : cfg.bg;
       document.body.style.background = cfg.bg === 'transparent' ? 'transparent' : '';
     }
+    updateStageTelemetry();
   }
 
   // ==================== 10. ENGINE AUDIO MIKROFON (ANTI-RACE & HOT-UNPLUG SAFE) ====================
@@ -2724,6 +3245,8 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     if (nextBadge !== badgeState) {
       badgeState = nextBadge;
       liveBadge.dataset.state = nextBadge;
+      const dot = $('layerDot');
+      if (dot) dot.dataset.state = nextBadge;
       setTranslatableText(liveBadge, nextBadge === 'onair' ? 'SIARAN' : nextBadge === 'standby' ? 'SIAGA' : 'MIC MATI');
     }
 
@@ -2880,7 +3403,9 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
   let winMaxOrFs = false;
   function renderWindowButtons({ fullscreen, maximized }) {
     winMaxOrFs = Boolean(fullscreen || maximized);
-    $('windowDragHandle').hidden = !TW || fullscreen || maximized;
+    const canDrag = Boolean(TW && !fullscreen && !maximized);
+    $('windowDragHandle').classList.toggle('draggable', canDrag);
+    $('dragGrip').hidden = !canDrag;
     $('fullscreen').setAttribute('aria-pressed', String(fullscreen));
     $('maximized').setAttribute('aria-pressed', String(maximized && !fullscreen));
     $('windowed').setAttribute('aria-pressed', String(!fullscreen && !maximized));
@@ -2962,12 +3487,95 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
 
   $('windowDragHandle').onpointerdown = event => {
     if (!TW || event.button !== 0 || winMaxOrFs) return;
+    if (event.clientY <= 4 || event.target.closest('button, input, select, a, label')) return;
     event.preventDefault();
     TW.startDragging().catch(error => {
       setTranslatableText(statusEl, 'Gagal memindahkan jendela: ' + String(error));
     });
   };
-  $('windowDragHandle').ondblclick = () => runWindowAction('toggle_maximize');
+  $('windowDragHandle').ondblclick = event => {
+    if (event.target.closest('button, input, select, a, label')) return;
+    runWindowAction('toggle_maximize');
+  };
+
+  // OBS Clean Border Mode & Dismissible OBS Note
+  function applyObsBorder(hidden) {
+    cfg.obsHideBorder = Boolean(hidden);
+    document.body.classList.toggle('obs-hide-border', cfg.obsHideBorder);
+    $('obsHideBorder').checked = cfg.obsHideBorder;
+  }
+  function applyObsNote(show) {
+    cfg.showObsNote = Boolean(show);
+    document.body.classList.toggle('no-obs-note', !cfg.showObsNote);
+    $('showObsNote').checked = cfg.showObsNote;
+  }
+  $('obsHideBorder').onchange = e => {
+    applyObsBorder(e.target.checked);
+    saveNow();
+    setTranslatableText(statusEl, cfg.obsHideBorder
+      ? 'Border disembunyikan (siap untuk OBS).'
+      : 'Border bingkai ditampilkan kembali.');
+  };
+  $('showObsNote').onchange = e => {
+    applyObsNote(e.target.checked);
+    saveNow();
+  };
+  $('obsFloatDismissBtn').onclick = () => {
+    applyObsNote(false);
+    saveNow();
+  };
+  applyObsBorder(cfg.obsHideBorder);
+  applyObsNote(cfg.showObsNote);
+
+  // Collapsible control deck inside the 4-sided studio frame
+  let drawerCollapsed = false;
+  function setDrawerCollapsed(collapsed) {
+    drawerCollapsed = Boolean(collapsed);
+    document.body.classList.toggle('drawer-collapsed', drawerCollapsed);
+    panelEl.inert = panelHidden || drawerCollapsed;
+    $('drawerToggle').setAttribute('aria-pressed', String(drawerCollapsed));
+    setTranslatableAttr($('drawerToggle'), 'title', drawerCollapsed ? 'Buka dek kontrol' : 'Lipat dek kontrol');
+    setTranslatableAttr($('drawerToggle'), 'aria-label', drawerCollapsed ? 'Buka dek kontrol' : 'Lipat dek kontrol');
+    if (!drawerCollapsed && !panelHidden) prevMeterPermille = -1;
+  }
+  $('drawerToggle').onclick = () => setDrawerCollapsed(!drawerCollapsed);
+
+  // Interactive panel splitter (fixed-left horizontal on desktop, vertical on portrait/stacked)
+  const studioShell = $('studioShell');
+  const panelResizer = $('panelResizer');
+  let panelDrag = null;
+  const isStackedLayout = () => getComputedStyle(panelResizer).cursor === 'ns-resize';
+  panelResizer.onpointerdown = event => {
+    if (event.button !== 0 || drawerCollapsed || panelHidden) return;
+    event.preventDefault();
+    const stacked = isStackedLayout();
+    panelResizer.setAttribute('aria-orientation', stacked ? 'horizontal' : 'vertical');
+    panelResizer.classList.add('dragging');
+    panelDrag = { pointerId: event.pointerId, stacked };
+    panelResizer.setPointerCapture(event.pointerId);
+  };
+  panelResizer.onpointermove = event => {
+    if (!panelDrag || event.pointerId !== panelDrag.pointerId) return;
+    event.preventDefault();
+    if (panelDrag.stacked) {
+      const nextH = Math.max(190, Math.min(window.innerHeight - 200, window.innerHeight - event.clientY - 28));
+      studioShell.style.setProperty('--panel-height-custom', Math.round(nextH) + 'px');
+    } else {
+      const nextW = Math.max(270, Math.min(560, window.innerWidth - 240, event.clientX - 32));
+      studioShell.style.setProperty('--sidebar-width-custom', Math.round(nextW) + 'px');
+    }
+  };
+  const endPanelDrag = event => {
+    if (!panelDrag || (event && event.pointerId !== panelDrag.pointerId)) return;
+    panelResizer.classList.remove('dragging');
+    panelDrag = null;
+  };
+  panelResizer.onpointerup = endPanelDrag;
+  panelResizer.onpointercancel = endPanelDrag;
+  panelResizer.ondblclick = () => {
+    studioShell.style.removeProperty('--sidebar-width-custom');
+    studioShell.style.removeProperty('--panel-height-custom');
+  };
   stageEl.onpointerdown = event => {
     if (!TW || event.button !== 0 || event.target !== stageEl || characterEditing || winMaxOrFs) return;
     event.preventDefault();
@@ -3015,6 +3623,8 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     setTranslatableText($('editCharacter'), enabled ? 'Selesai mengatur' : 'Atur karakter');
     $('charSize').disabled = !enabled;
     $('centerChar').disabled = !enabled;
+    $('stageEditBadge').hidden = !enabled;
+    setTranslatableText($('topLayerChip'), enabled ? 'LAYER 01 · EDIT' : 'LAYER 01 · STAGE');
     if (!enabled && characterDrag) {
       characterDrag = null;
       saveNow();
@@ -3033,6 +3643,7 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     charSize.value = String(Math.round(cfg.scale * 100 / 5) * 5);
     $('charSizeValue').textContent = charSize.value + '%';
     syncRangeFill(charSize);
+    updateStageTelemetry();
   };
   updateCharSize();
   charSize.oninput = () => {
@@ -3197,8 +3808,8 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
 
   function togglePanel() {
     panelHidden = document.body.classList.toggle('hide');
-    panelEl.inert = panelHidden;
-    if (!panelHidden) prevMeterPermille = -1; // Sinkronkan meter kembali saat panel dibuka
+    panelEl.inert = panelHidden || drawerCollapsed;
+    if (!panelHidden && !drawerCollapsed) prevMeterPermille = -1; // Sinkronkan meter kembali saat panel dibuka
     (panelHidden ? $('toggle') : $('panelHide')).focus();
   }
   $('toggle').onclick = togglePanel;
@@ -3281,7 +3892,13 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
         case 'window':
           cfg.hideKey = DEF.hideKey;
           cfg.onTop = DEF.onTop;
+          cfg.obsHideBorder = DEF.obsHideBorder;
+          cfg.showObsNote = DEF.showObsNote;
           $('ontop').checked = cfg.onTop;
+          applyObsBorder(cfg.obsHideBorder);
+          applyObsNote(cfg.showObsNote);
+          studioShell.style.removeProperty('--sidebar-width-custom');
+          studioShell.style.removeProperty('--panel-height-custom');
           refreshKeys();
           saveNow();
           await applyWin();
@@ -3388,6 +4005,7 @@ button.ghost { border-color: transparent; background: transparent; box-shadow: n
     rebuildHotkeyMap();
     placeMark();
     applyBg();
+    updateStageTelemetry();
     syncAllRangeFills();
     setTranslatableText(statusEl, persistenceIssue || 'Pengaturan dan gambar disimpan otomatis di perangkat ini.');
     try { await listMics(); }

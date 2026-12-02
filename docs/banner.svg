@@ -47,21 +47,32 @@
   <!-- Left Content Column -->
   <g transform="translate(64, 58)">
     <!-- Brand Mark + ON AIR Pill -->
+    <g>
+      <rect x="0" y="0" width="44" height="44" rx="11" fill="#0a1020" stroke="url(#cyanPink)" stroke-width="2.4"/>
+      <g transform="translate(4, 4) scale(0.5625)">
+        <path d="M16 25 L14 11 L26 17 Z" fill="#ff2e7e" stroke="#00e5ff" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M48 25 L50 11 L38 17 Z" fill="#ff2e7e" stroke="#00e5ff" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M15 36 C15 20 22 15 32 15 C42 15 49 20 49 36" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <rect x="9" y="33" width="9" height="17" rx="4.5" fill="#00e5ff" stroke="#ffffff" stroke-width="2"/>
+        <rect x="46" y="33" width="9" height="17" rx="4.5" fill="#00e5ff" stroke="#ffffff" stroke-width="2"/>
+        <path d="M32 21 L34.6 29.4 L43 32 L34.6 34.6 L32 43 L29.4 34.6 L21 32 L29.4 29.4 Z" fill="#ffffff" stroke="#00e5ff" stroke-width="1.6" stroke-linejoin="round"/>
+        <rect x="23" y="47" width="3.5" height="7" rx="1.75" fill="#ff2e7e"/>
+        <rect x="30.25" y="44" width="3.5" height="12" rx="1.75" fill="#00e5ff"/>
+        <rect x="37.5" y="47" width="3.5" height="7" rx="1.75" fill="#ff2e7e"/>
+      </g>
+    </g>
     <g transform="skewX(-10)">
-      <rect x="0" y="0" width="44" height="44" rx="9" fill="url(#cyanPink)" stroke="#ffffff" stroke-width="2"/>
-      <text x="22" y="30" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="22" font-weight="800">✦</text>
-
       <rect x="58" y="7" width="106" height="30" rx="6" fill="#ff2e7e" stroke="#ffffff" stroke-width="1.8"/>
       <circle cx="75" cy="22" r="4.5" fill="#ffffff"/>
       <text x="118" y="27" text-anchor="middle" fill="#ffffff" font-family="Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1">ON AIR</text>
 
-      <rect x="174" y="7" width="196" height="30" rx="6" fill="#13203b" stroke="#00e5ff" stroke-width="1.5"/>
-      <text x="272" y="27" text-anchor="middle" fill="#00e5ff" font-family="Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="0.8">TAURI V2 · RUST ENGINE</text>
+      <rect x="174" y="7" width="236" height="30" rx="6" fill="#13203b" stroke="#00e5ff" stroke-width="1.5"/>
+      <text x="292" y="27" text-anchor="middle" fill="#00e5ff" font-family="Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="0.8">V0.2.0 · TAURI V2 + RUST</text>
     </g>
 
     <!-- Main Title -->
     <text x="0" y="116" fill="url(#titleGrad)" font-family="Bahnschrift, 'Chakra Petch', 'Segoe UI', sans-serif" font-size="68" font-weight="800" letter-spacing="2.5">KIRATUBER</text>
-    <text x="2" y="152" fill="#a8c2e8" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="600">Anime PNGTuber Broadcast Studio — Ringan, Responsif, &amp; Siap OBS</text>
+    <text x="2" y="152" fill="#a8c2e8" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="600">Anime PNGTuber Broadcast Studio — Lightweight, Responsive, &amp; OBS-Ready</text>
 
     <!-- Live VU Meter Mock -->
     <rect x="0" y="176" width="540" height="22" rx="6" fill="#060a13" stroke="#293e6a" stroke-width="2"/>
@@ -78,7 +89,7 @@
     <!-- Feature Chips -->
     <g transform="translate(0, 222)" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="700">
       <rect x="0" y="0" width="154" height="36" rx="8" fill="#111c33" stroke="#00f5a0" stroke-width="1.8"/>
-      <text x="77" y="23" text-anchor="middle" fill="#00f5a0">⚡ 1.1 MB SETUP</text>
+      <text x="77" y="23" text-anchor="middle" fill="#00f5a0">⚡ 1.2 MB SETUP</text>
 
       <rect x="166" y="0" width="194" height="36" rx="8" fill="#111c33" stroke="#00e5ff" stroke-width="1.8"/>
       <text x="263" y="23" text-anchor="middle" fill="#00e5ff">👁️ 3-POSE AUTO BLINK</text>
